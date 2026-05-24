@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PresenTato — Create & Send Beautiful Presentations & Posters</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- CDNs for QR Code and Canvas Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- PptxGenJS CDN -->
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
+</head>
+<body class="dark-theme">
+  <!-- Toast Notification System -->
+  <div id="toast-container"></div>
+
+  <!-- App Container -->
+  <div id="app-wrapper">
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <svg class="icon-logo" viewBox="0 0 24 24" width="24" height="24">
+          <rect x="2" y="2" width="20" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 17v5M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="9" r="2" fill="currentColor"/>
+          <path d="M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">Presen<span>Tato</span></span>
+        <span class="badge">PRO</span>
+      </div>
+
+      <div class="document-selector">
+        <button id="btn-mode-presentation" class="mode-btn active" data-mode="presentation">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Presentation (16:9)
+        </button>
+        <button id="btn-mode-poster" class="mode-btn" data-mode="poster">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+          Poster (9:16)
+        </button>
+      </div>
+
+      <div class="doc-title-container">
+        <input type="text" id="document-name" value="Untold Stories of Space" placeholder="Untitled Design">
+        <span class="save-status">Saved locally</span>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-undo" class="icon-action-btn" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btn-redo" class="icon-action-btn" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <div class="divider"></div>
+        <button id="btn-present" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Present
+        </button>
+        <button id="btn-share" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Send to Device
+        </button>
+        <div class="dropdown-wrapper">
+          <button id="btn-export-dropdown" class="btn btn-dark">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <div id="export-dropdown-menu" class="dropdown-menu hidden">
+            <button id="btn-export-png" class="dropdown-item">Export Slide (PNG)</button>
+            <button id="btn-export-pdf" class="dropdown-item">Export Presentation (PDF)</button>
+            <button id="btn-export-pptx" class="dropdown-item">Export Slides (PPTX)</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace-container">
+      <!-- Left Panel: Sidebar Options -->
+      <aside class="sidebar-left">
+        <nav class="sidebar-tabs">
+          <button class="tab-btn active" data-target="templates-tab" title="Templates">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>Templates</span>
+          </button>
+          <button class="tab-btn" data-target="elements-tab" title="Elements">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+            <span>Elements</span>
+          </button>
+          <button class="tab-btn" data-target="backgrounds-tab" title="Backgrounds">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <span>Backgrounds</span>
+          </button>
+          <button class="tab-btn" data-target="layers-tab" title="Layers">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Layers</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-tab-content">
+          <!-- Templates Content -->
+          <div id="templates-tab" class="tab-pane active">
+            <h3>Start with a Design</h3>
+            <p class="tab-desc">Choose a premium design style to populate your canvas instantly.</p>
+            
+            <div class="template-section presentation-templates">
+              <h4>Presentations (16:9)</h4>
+              <div class="templates-grid">
+                <div class="template-card" data-template="blank-pres">
+                  <div class="tpl-preview" style="background: #12131c; border: 2px dashed rgba(255,255,255,0.15);">+ Blank Slate</div>
+                  <div class="tpl-info">
+                    <h5>Blank Slide</h5>
+                    <span>Start clean from scratch</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="space-cyber">
+                  <div class="tpl-preview gradient-space">Cyberpunk Space</div>
+                  <div class="tpl-info">
+                    <h5>Cosmic Cyberpunk</h5>
+                    <span>Neo-futuristic neon styles</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="minimalist-pitch">
+                  <div class="tpl-preview gradient-minimal">Minimal Pitch</div>
+                  <div class="tpl-info">
+                    <h5>Modern Minimalist</h5>
+                    <span>Sleek, tech, clean grid</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="warm-creative">
+                  <div class="tpl-preview gradient-warm">Creative Serif</div>
+                  <div class="tpl-info">
+                    <h5>Warm Studio</h5>
+                    <span>Elegant editorial layout</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="template-section poster-templates hidden">
+              <h4>Posters (9:16)</h4>
+              <div class="templates-grid">
+                <div class="template-card" data-template="blank-poster">
+                  <div class="tpl-preview" style="background: #12131c; border: 2px dashed rgba(255,255,255,0.15);">+ Blank Slate</div>
+                  <div class="tpl-info">
+                    <h5>Blank Poster</h5>
+                    <span>Start clean from scratch</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="neon-party">
+                  <div class="tpl-preview gradient-neon-party">Retro Synthwave</div>
+                  <div class="tpl-info">
+                    <h5>Synthwave Party</h5>
+                    <span>Retro gradient, bold font</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="editorial-event">
+                  <div class="tpl-preview gradient-editorial">Classic Expo</div>
+                  <div class="tpl-info">
+                    <h5>Minimalist Expo</h5>
+                    <span>Modern Swiss typography</span>
+                  </div>
+                </div>
+                <div class="template-card" data-template="neon-quote">
+                  <div class="tpl-preview gradient-quote">Quote Premium</div>
+                  <div class="tpl-info">
+                    <h5>Glow Inspiration</h5>
+                    <span>High-contrast visual card</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Elements Content -->
+          <div id="elements-tab" class="tab-pane">
+            <h3>Add Elements</h3>
+            
+            <div class="element-category">
+              <h4>Typography</h4>
+              <div class="add-text-buttons">
+                <button class="add-txt-btn header-add" data-text-type="title">
+                  <span class="txt-preview font-title">Header Title</span>
+                  <span class="subtext">Outfit Bold</span>
+                </button>
+                <button class="add-txt-btn subheader-add" data-text-type="subtitle">
+                  <span class="txt-preview font-subtitle">Sub-heading</span>
+                  <span class="subtext">Space Grotesk</span>
+                </button>
+                <button class="add-txt-btn body-add" data-text-type="body">
+                  <span class="txt-preview font-body">Body text paragraph</span>
+                  <span class="subtext">Inter Regular</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="element-category">
+              <h4>Shapes</h4>
+              <div class="shapes-grid">
+                <button class="shape-add-btn" data-shape="rectangle" title="Rectangle">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                  <span>Box</span>
+                </button>
+                <button class="shape-add-btn" data-shape="circle" title="Circle">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="9"/></svg>
+                  <span>Circle</span>
+                </button>
+                <button class="shape-add-btn" data-shape="badge" title="Pill Badge">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none"><rect x="2" y="7" width="20" height="10" rx="5"/></svg>
+                  <span>Pill</span>
+                </button>
+                <button class="shape-add-btn" data-shape="line" title="Separator Line">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                  <span>Line</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="element-category">
+              <h4>Glow Vectors & Stickers</h4>
+              <div class="shapes-grid stickers-grid">
+                <button class="sticker-add-btn" data-sticker="star" title="Sticker: Star">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>Star</span>
+                </button>
+                <button class="sticker-add-btn" data-sticker="arrow" title="Sticker: Arrow">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l10 10-10 10v-6H2V8h10V2z"/></svg>
+                  <span>Arrow</span>
+                </button>
+                <button class="sticker-add-btn" data-sticker="heart" title="Sticker: Heart">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  <span>Heart</span>
+                </button>
+                <button class="sticker-add-btn" data-sticker="planet" title="Sticker: Planet">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="6" fill="currentColor"/>
+                    <ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-20 12 12)"/>
+                  </svg>
+                  <span>Planet</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="element-category">
+              <h4>Images & Media</h4>
+              <div class="add-text-buttons">
+                <button id="btn-upload-img" class="add-txt-btn" style="align-items: center; justify-content: center; border-style: dashed; padding: 16px;">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 6px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span class="txt-preview" style="font-size: 13px; font-weight: 600; margin: 0; color: #FFF;">Upload Custom Image</span>
+                  <span class="subtext">Or press Ctrl+V to paste!</span>
+                </button>
+                <input type="file" id="file-img-uploader" accept="image/*" style="display: none;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Backgrounds Content -->
+          <div id="backgrounds-tab" class="tab-pane">
+            <h3>Backgrounds</h3>
+            
+            <div class="bg-section">
+              <h4>Local Custom Background</h4>
+              <button id="btn-upload-bg" class="btn btn-secondary btn-block" style="border-style: dashed; margin-bottom: 12px; padding: 12px;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload Background Image
+              </button>
+              <input type="file" id="file-bg-uploader" accept="image/*" style="display: none;">
+            </div>
+            
+            <div class="bg-section">
+              <h4>Solid Presets</h4>
+              <div class="color-palette-grid">
+                <div class="color-picker-wrapper">
+                  <input type="color" id="bg-color-picker" value="#12131C">
+                  <span>Custom Color</span>
+                </div>
+                <div class="color-swatch" style="background: #12131C;" data-color="#12131C"></div>
+                <div class="color-swatch" style="background: #09090E;" data-color="#09090E"></div>
+                <div class="color-swatch" style="background: #F4F3EF;" data-color="#F4F3EF"></div>
+                <div class="color-swatch" style="background: #1A1724;" data-color="#1A1724"></div>
+                <div class="color-swatch" style="background: #0A1C2A;" data-color="#0A1C2A"></div>
+                <div class="color-swatch" style="background: #1C1212;" data-color="#1C1212"></div>
+              </div>
+            </div>
+
+            <div class="bg-section">
+              <h4>Premium Gradients</h4>
+              <div class="gradient-palette-grid">
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #FF0055, #7A00FF);" data-gradient="linear-gradient(135deg, #FF0055, #7A00FF)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #00FFCC, #0055FF);" data-gradient="linear-gradient(135deg, #00FFCC, #0055FF)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #FFE000, #799F0C);" data-gradient="linear-gradient(135deg, #FFE000, #799F0C)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #6A11CB, #2575FC);" data-gradient="linear-gradient(135deg, #6A11CB, #2575FC)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #000000, #434343);" data-gradient="linear-gradient(135deg, #000000, #434343)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #FC6767, #EC008C);" data-gradient="linear-gradient(135deg, #FC6767, #EC008C)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #1A1230, #0B0715);" data-gradient="linear-gradient(135deg, #1A1230, #0B0715)"></div>
+                <div class="gradient-swatch" style="background: linear-gradient(135deg, #F3F1EC, #E3DEC6);" data-gradient="linear-gradient(135deg, #F3F1EC, #E3DEC6)"></div>
+              </div>
+            </div>
+
+            <div class="bg-section">
+              <h4>Stock Textures</h4>
+              <p class="section-desc">Search curated Unsplash design photos</p>
+              <div class="unsplash-search-box">
+                <input type="text" id="unsplash-query" placeholder="e.g. galaxy, cyber, concrete...">
+                <button id="btn-unsplash-search">Search</button>
+              </div>
+              <div class="unsplash-thumbs-grid" id="unsplash-results">
+                <!-- Fallback premium images -->
+                <div class="unsplash-thumb" data-img="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=400&q=80" style="background-image: url('https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=100&q=80')"></div>
+                <div class="unsplash-thumb" data-img="https://images.unsplash.com/photo-1464802686167-b939a6910659?w=400&q=80" style="background-image: url('https://images.unsplash.com/photo-1464802686167-b939a6910659?w=100&q=80')"></div>
+                <div class="unsplash-thumb" data-img="https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400&q=80" style="background-image: url('https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=100&q=80')"></div>
+                <div class="unsplash-thumb" data-img="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100&q=80')"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layers Content -->
+          <div id="layers-tab" class="tab-pane">
+            <h3>Canvas Layers</h3>
+            <p class="tab-desc">Control stacking order and visibility of elements.</p>
+            <div id="layers-list-container" class="layers-list">
+              <div class="no-layers">No elements on canvas</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Work Area -->
+      <main class="editor-main">
+        <!-- Canvas Toolbar for Selected Elements -->
+        <div id="canvas-quick-toolbar" class="quick-toolbar hidden">
+          <button id="btn-quick-front" class="toolbar-icon-btn" title="Bring to Front">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="10" height="10" rx="1"/><rect x="11" y="3" width="10" height="10" rx="1"/></svg>
+          </button>
+          <button id="btn-quick-back" class="toolbar-icon-btn" title="Send to Back">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="10" height="10" rx="1" stroke-dasharray="2 2"/><rect x="11" y="3" width="10" height="10" rx="1"/></svg>
+          </button>
+          <button id="btn-quick-duplicate" class="toolbar-icon-btn" title="Duplicate">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <div class="toolbar-divider"></div>
+          <button id="btn-quick-delete" class="toolbar-icon-btn delete-btn" title="Delete Element">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </button>
+        </div>
+
+        <div class="canvas-viewport" id="canvas-viewport">
+          <!-- The Dynamic Interactive Canvas -->
+          <div id="design-canvas" class="design-canvas presentation-mode-canvas active-canvas shadow-premium" style="background: #12131C;">
+            <!-- Canvas objects will be dynamically injected here -->
+            <div id="canvas-grid-guidelines" class="canvas-guides-container">
+              <div class="guide-y horizontal-center"></div>
+              <div class="guide-x vertical-center"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Panel: Element Properties Inspector -->
+      <aside class="sidebar-right">
+        <div class="inspector-header">
+          <h3>Inspector</h3>
+          <span id="selected-type-badge" class="type-badge">Canvas</span>
+        </div>
+
+        <div class="inspector-content">
+          <!-- Canvas Global Properties (Default) -->
+          <div id="prop-canvas" class="inspector-section-group">
+            <div class="prop-group">
+              <label>Resolution Size</label>
+              <div class="canvas-dimensions-display">
+                <span id="canvas-width-lbl">1280px</span> × <span id="canvas-height-lbl">720px</span>
+              </div>
+            </div>
+            
+            <div class="prop-group">
+              <label>Slide Duration (seconds)</label>
+              <input type="number" id="slide-duration-input" value="5" min="1" max="60">
+            </div>
+
+            <div class="prop-group">
+              <label>Transition Animation</label>
+              <select id="slide-transition-select">
+                <option value="fade">Smooth Fade</option>
+                <option value="slide-left">Horizontal Slide</option>
+                <option value="zoom-in">Dynamic Zoom</option>
+                <option value="flip-3d">3D Flip Orbit</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Text Options -->
+          <div id="prop-text" class="inspector-section-group hidden">
+            <h4>Text Formatting</h4>
+            <div class="prop-group">
+              <label>Edit Text Content</label>
+              <textarea id="text-string-editor" rows="3" placeholder="Type text content here..." style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; color: #FFF; padding: 8px 12px; font-size: 12px; font-family: var(--font-sans); resize: vertical; margin-bottom: 12px;"></textarea>
+            </div>
+            <div class="prop-group">
+              <label>Font Family</label>
+              <select id="text-font-family">
+                <option value="Inter">Inter (Sans)</option>
+                <option value="Outfit">Outfit (Display)</option>
+                <option value="Space Grotesk">Space Grotesk (Tech)</option>
+                <option value="Playfair Display">Playfair Display (Serif)</option>
+                <option value="Montserrat">Montserrat (Modern)</option>
+              </select>
+            </div>
+
+            <div class="prop-row">
+              <div class="prop-group col-6">
+                <label>Size (px)</label>
+                <input type="number" id="text-size" value="48" min="8" max="200">
+              </div>
+              <div class="prop-group col-6">
+                <label>Color</label>
+                <div class="color-picker-input">
+                  <input type="color" id="text-color" value="#FFFFFF">
+                </div>
+              </div>
+            </div>
+
+            <div class="prop-group">
+              <label>Styling</label>
+              <div class="button-toggle-group">
+                <button id="btn-text-bold" class="toggle-btn" title="Bold">B</button>
+                <button id="btn-text-italic" class="toggle-btn" title="Italic">I</button>
+                <button id="btn-text-shadow" class="toggle-btn" title="Text Glow">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="prop-group">
+              <label>Alignment</label>
+              <div class="button-toggle-group-align">
+                <button id="btn-align-left" class="toggle-btn" data-align="left">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+                </button>
+                <button id="btn-align-center" class="toggle-btn active" data-align="center">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="20" y1="14" x2="4" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
+                </button>
+                <button id="btn-align-right" class="toggle-btn" data-align="right">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="prop-group">
+              <label>Letter Spacing (px)</label>
+              <input type="range" id="text-spacing" min="-5" max="20" value="0">
+            </div>
+            
+            <div class="prop-group">
+              <label>Line Height</label>
+              <input type="range" id="text-line-height" min="0.8" max="2" step="0.1" value="1.2">
+            </div>
+          </div>
+
+          <!-- Shape and Sticker Options -->
+          <div id="prop-shape" class="inspector-section-group hidden">
+            <h4>Shape Properties</h4>
+            
+            <div class="prop-row">
+              <div class="prop-group col-6">
+                <label>Fill Color</label>
+                <div class="color-picker-input">
+                  <input type="color" id="shape-fill" value="#00FFCC">
+                </div>
+              </div>
+              <div class="prop-group col-6">
+                <label>Glow Color</label>
+                <div class="color-picker-input">
+                  <input type="color" id="shape-glow" value="#00FFCC">
+                </div>
+              </div>
+            </div>
+
+            <div class="prop-group">
+              <div class="checkbox-group">
+                <input type="checkbox" id="shape-enable-glow" checked>
+                <label for="shape-enable-glow">Enable Glow FX</label>
+              </div>
+            </div>
+
+            <div class="prop-group">
+              <label>Opacity</label>
+              <input type="range" id="shape-opacity" min="0" max="100" value="100">
+            </div>
+
+            <div class="prop-group">
+              <label>Rotation (deg)</label>
+              <input type="range" id="shape-rotation" min="0" max="360" value="0">
+            </div>
+
+            <div class="prop-group border-controls">
+              <label>Border Radius (px)</label>
+              <input type="range" id="shape-radius" min="0" max="100" value="8">
+            </div>
+          </div>
+
+          <!-- Position & Alignment Actions (Shared for elements) -->
+          <div id="shared-position-actions" class="inspector-section-group hidden">
+            <h4>Quick Align to Canvas</h4>
+            <div class="align-shortcuts-grid">
+              <button id="btn-sh-left" title="Align Left">Left</button>
+              <button id="btn-sh-hcenter" title="Align Center Horizontal">H-Center</button>
+              <button id="btn-sh-right" title="Align Right">Right</button>
+              <button id="btn-sh-top" title="Align Top">Top</button>
+              <button id="btn-sh-vcenter" title="Align Center Vertical">V-Center</button>
+              <button id="btn-sh-bottom" title="Align Bottom">Bottom</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Panel: Slide Manager Deck (Only in Presentation Mode) -->
+    <footer class="slide-deck-footer" id="slide-deck-footer">
+      <div class="footer-sidebar">
+        <h4>Slides</h4>
+        <button id="btn-add-slide" class="btn btn-dark btn-sm">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Slide
+        </button>
+      </div>
+
+      <div class="deck-scroll-wrapper" id="deck-slides-container">
+        <!-- Dynamic thumbs:
+        <div class="slide-thumb active" data-slide-index="0">
+          <div class="thumb-preview"></div>
+          <span class="thumb-num">1</span>
+        </div>
+        -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Presenter View Container (Starts Hidden) -->
+  <div id="presenter-overlay" class="presenter-overlay hidden">
+    <!-- Close Presenter Mode -->
+    <button id="btn-close-presenter" class="presenter-close-btn" title="Exit Presentation (Esc)">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Presenter Main Screen -->
+    <div class="presenter-viewport">
+      <div id="presenter-slide-frame" class="presenter-slide-frame"></div>
+    </div>
+
+    <!-- Presenter Controller Panel (Bottom overlay) -->
+    <div class="presenter-controls">
+      <div class="presenter-info">
+        <span class="pres-doc-name" id="pres-doc-title">Space Pitch</span>
+        <span class="pres-indicator" id="pres-indicator">Slide 1 of 5</span>
+      </div>
+      <div class="presenter-nav-buttons">
+        <button id="btn-pres-prev" class="pres-nav-btn" title="Previous Slide">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button id="btn-pres-autoplay" class="pres-nav-btn play-btn" title="Auto-Play Slides">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button id="btn-pres-next" class="pres-nav-btn" title="Next Slide">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="presenter-extra">
+        <span class="timer-lbl" id="presenter-timer">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share & Send Modal (Main Overlay Trigger) -->
+  <div id="share-modal-backdrop" class="modal-backdrop hidden">
+    <div class="share-modal glassmorphic-modal">
+      <header class="modal-header">
+        <h3>Send to Recipient's Device</h3>
+        <button id="btn-close-share-modal" class="modal-close-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+
+      <div class="share-modal-grid">
+        <!-- Direct Sharing Inputs Form -->
+        <div class="share-form-side">
+          <div class="share-tabs">
+            <button class="share-tab-btn active" data-share-target="tab-phone">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+              SMS / Phone
+            </button>
+            <button class="share-tab-btn" data-share-target="tab-email">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Email Address
+            </button>
+          </div>
+
+          <div class="share-tabs-content">
+            <!-- SMS Form -->
+            <div id="tab-phone" class="share-tab-pane active">
+              <p class="share-pane-desc">Simulate sending this presentation or poster directly to a mobile device over SMS message.</p>
+              
+              <div class="form-group">
+                <label for="share-phone-num">Recipient Phone Number</label>
+                <div class="input-phone-container">
+                  <span class="country-prefix">+1</span>
+                  <input type="tel" id="share-phone-num" placeholder="(555) 019-2834" value="(555) 482-9012">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="share-sms-body">Text Message Text</label>
+                <textarea id="share-sms-body" rows="3">Hey, check out this beautiful design I built for our team space! Interactive link inside: </textarea>
+              </div>
+
+              <button id="btn-trigger-sms-send" class="btn btn-primary btn-block">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send SMS Message
+              </button>
+            </div>
+
+            <!-- Email Form -->
+            <div id="tab-email" class="share-tab-pane">
+              <p class="share-pane-desc">Simulate emailing a high-fidelity digital invite and design link directly to their desktop inbox.</p>
+              
+              <div class="form-group">
+                <label for="share-email-addr">Recipient Email Address</label>
+                <input type="email" id="share-email-addr" placeholder="example@domain.com" value="sara.connor@antigravity.io">
+              </div>
+
+              <div class="form-group">
+                <label for="share-email-subject">Subject Line</label>
+                <input type="text" id="share-email-subject" value="🌌 Beautiful Presentation Designed for You: Cosmic Cyberpunk">
+              </div>
+
+              <div class="form-group">
+                <label for="share-email-msg">Custom Body Message</label>
+                <textarea id="share-email-msg" rows="3">Hi Sara,
+
+Here is the design review deck for our upcoming pitch event. You can check it out live by clicking the link, or download the slide assets!
+
+Best regards,</textarea>
+              </div>
+
+              <button id="btn-trigger-email-send" class="btn btn-primary btn-block">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send Email Campaign
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real Phone Share (QR Code Generator) -->
+        <div class="share-qr-side">
+          <h4>Scan with Real Device!</h4>
+          <p class="qr-desc">Scan this QR code with your physical smartphone camera to load and interact with this project live on your own device!</p>
+          
+          <div class="qr-code-box">
+            <div id="qr-canvas-holder"></div>
+            <span class="qr-status-badge">Live Synchronized Link</span>
+          </div>
+
+          <div class="copy-url-group">
+            <input type="text" id="share-copy-url" readonly value="https://presentato.io/s/6fd82c1">
+            <button id="btn-copy-url" class="btn btn-dark btn-sm">Copy Link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smartphone Simulated Screen (Slides in from the right) -->
+  <div id="sim-phone-overlay" class="sim-phone-overlay hidden">
+    <!-- Close smartphone -->
+    <button id="btn-close-phone-sim" class="close-sim-btn" title="Dismiss Smartphone Simulator">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="phone-device shadow-mega">
+      <div class="phone-notch"></div>
+      <div class="phone-speaker"></div>
+      
+      <!-- Screen Content -->
+      <div class="phone-screen" id="phone-screen-container">
+        
+        <!-- Lock Screen State -->
+        <div id="phone-lock-screen" class="phone-app active">
+          <div class="lock-time" id="lock-time-lbl">03:42 PM</div>
+          <div class="lock-date" id="lock-date-lbl">Sunday, May 24</div>
+
+          <!-- SMS Push Notification -->
+          <div id="sim-sms-push-banner" class="sim-push-banner hidden">
+            <div class="push-header">
+              <div class="push-app-logo">
+                <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+              </div>
+              <span class="push-app-name">MESSAGES</span>
+              <span class="push-time">now</span>
+            </div>
+            <div class="push-title" id="push-sms-sender">Antigravity Design</div>
+            <div class="push-body" id="push-sms-excerpt">Hey, check out this beautiful design...</div>
+          </div>
+
+          <div class="swipe-to-unlock" id="btn-phone-unlock">
+            <span class="arrow-blink">›</span> Tap or Swipe up to unlock
+          </div>
+        </div>
+
+        <!-- Chat / Message App State -->
+        <div id="phone-chat-app" class="phone-app hidden">
+          <div class="chat-header">
+            <button id="btn-phone-lockscreen" class="chat-back-btn">‹ Back</button>
+            <div class="chat-contact-info">
+              <div class="chat-avatar">AD</div>
+              <span class="chat-name">Antigravity Partner</span>
+            </div>
+          </div>
+          
+          <div class="chat-messages-container" id="sms-messages-container">
+            <!-- Simulated chat text will be populated here -->
+          </div>
+          
+          <div class="chat-input-bar">
+            <div class="chat-plus">+</div>
+            <div class="chat-text-box">iMessage</div>
+            <div class="chat-audio-btn">🎤</div>
+          </div>
+        </div>
+
+        <!-- Iframe Mobile Presentation Viewer State -->
+        <div id="phone-viewer-app" class="phone-app hidden">
+          <div class="viewer-header">
+            <div class="viewer-url-bar">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>presentato.io/s/6fd82c1</span>
+            </div>
+            <button id="btn-viewer-close" class="viewer-close">Close</button>
+          </div>
+
+          <!-- Dynamic Presentation Player Inside Simulator -->
+          <div class="phone-viewer-canvas-wrapper">
+            <div id="phone-viewer-slide" class="phone-viewer-slide"></div>
+          </div>
+
+          <div class="phone-viewer-controls">
+            <button id="btn-phone-viewer-prev">Prev</button>
+            <span id="phone-viewer-slide-indicator">1 / 1</span>
+            <button id="btn-phone-viewer-next">Next</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="phone-home-indicator"></div>
+    </div>
+  </div>
+
+  <!-- Email Client Simulated Overlay (Starts Hidden) -->
+  <div id="sim-email-overlay" class="sim-email-overlay hidden">
+    <div class="email-client-window shadow-mega">
+      <!-- Window Title Bar -->
+      <header class="email-header">
+        <div class="window-controls">
+          <span class="win-btn close" id="btn-close-email-sim"></span>
+          <span class="win-btn minimize"></span>
+          <span class="win-btn maximize"></span>
+        </div>
+        <span class="window-title">Design Inbox — antiapp.mail</span>
+      </header>
+
+      <div class="email-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="email-sidebar">
+          <button class="btn-compose">
+            <span>+</span> Compose
+          </button>
+          <ul class="email-folders">
+            <li class="active">
+              <span>Inbox</span>
+              <span class="unread-count" id="email-unread-badge">1</span>
+            </li>
+            <li>Sent</li>
+            <li>Drafts</li>
+            <li>Spam</li>
+            <li>Trash</li>
+          </ul>
+        </aside>
+
+        <!-- Message List Pane -->
+        <section class="email-list-pane">
+          <div class="list-search">
+            <input type="text" placeholder="Search mail...">
+          </div>
+          <div class="mail-threads" id="mail-threads-list">
+            <!-- Simulated Inbox list elements -->
+          </div>
+        </section>
+
+        <!-- Reading Pane -->
+        <section class="email-reading-pane" id="email-reading-pane-container">
+          <div class="no-mail-selected">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <p>No Message Selected</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Chatbot Panel -->
+  <div id="ai-chatbot-panel" class="ai-chatbot-panel glass hidden">
+    <header class="chatbot-header">
+      <div class="bot-avatar-wrapper">
+        <span class="bot-glow-eye"></span>
+        <span class="bot-name">TatoAI</span>
+      </div>
+      <span class="co-pilot-tag">CO-PILOT</span>
+      <button id="btn-close-chatbot" class="chatbot-close-btn">&times;</button>
+    </header>
+    
+    <div class="chatbot-messages-wrapper" id="chatbot-logs-container">
+      <div class="bot-msg initial">
+        <p>Hey! I'm your TatoAI Pitch Doctor. I've been watching you craft this beautiful deck. Let's make it look extraordinary!</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px;">
+          <button class="ai-suggestion-btn" id="btn-ai-auto-review">🔍 Review Active Slide Copy</button>
+          <button class="ai-suggestion-btn" id="btn-ai-help-theme">🎨 Suggest Theme Colors</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copilot Session Countdown Timer -->
+    <div class="chatbot-timer-panel">
+      <span>Next Check-in:</span>
+      <span id="chatbot-countdown-clock">15:00</span>
+      <button id="btn-simulate-checkin" class="simulate-checkin-link">Simulate Check-in</button>
+    </div>
+
+    <div class="chatbot-input-bar">
+      <input type="text" id="chatbot-input-field" placeholder="Ask TatoAI to polish your slide copy...">
+      <button id="btn-send-chat-msg">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Floating AI Chat Trigger Indicator (bottom-right glow icon) -->
+  <button id="btn-trigger-ai-chat" class="floating-ai-trigger" title="Open AI Pitch Doctor">
+    <span class="pulse-ring"></span>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-dasharray="" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+  </button>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

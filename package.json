@@ -1,0 +1,17 @@
+{
+  "name": "presentato",
+  "version": "1.0.0",
+  "description": "PresenTato — Highly Interactive Presentation & Poster Creator",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  },
+  "dependencies": {
+    "nodemailer": "^8.0.8"
+  }
+}
